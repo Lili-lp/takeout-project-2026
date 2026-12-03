@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>瑞吉外卖 - 员工登录</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "Microsoft YaHei", Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #fdeee8 0%, #f6e3dc 100%);
+            padding: 24px;
+        }
+        .card {
+            display: flex;
+            width: 860px;
+            max-width: 100%;
+            min-height: 520px;
+            background: #fff;
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 12px 40px rgba(0,0,0,.16);
+        }
+        /* 左侧品牌区 */
+        .brand {
+            flex: 1;
+            background: linear-gradient(160deg, #2b1d1a 0%, #4a2620 60%, #7a3327 100%);
+            color: #fff;
+            padding: 44px 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+        }
+        .brand .logo { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 700; }
+        .brand .logo .mark {
+            width: 34px; height: 34px; border-radius: 9px;
+            background: #ff6633; display: flex; align-items: center; justify-content: center; font-size: 18px;
+        }
+        .brand h1 { font-size: 32px; line-height: 1.35; margin-top: 40px; }
+        .brand ul { margin-top: 28px; list-style: none; }
+        .brand li { font-size: 14px; color: #e8c9c2; margin-bottom: 12px; }
+        .brand li::before { content: "•"; color: #ff6633; margin-right: 8px; }
+        .brand .footer { font-size: 13px; color: rgba(255,255,255,.45); }
+        /* 右侧表单区 */
+        .form-area {
+            flex: 1.1;
+            padding: 40px 44px 28px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .form-area h2 { font-size: 26px; color: #222; }
+        .form-area .sub { font-size: 13px; color: #999; margin: 8px 0 24px; }
+        .field { position: relative; margin-bottom: 16px; }
+        .field input {
+            width: 100%; height: 46px; padding: 0 42px 0 14px;
+            border: 1px solid #e2e2e2; border-radius: 10px; font-size: 14px; outline: none;
+            background: #fafafa;
+        }
+        .field input:focus { border-color: #ff6633; background: #fff; }
+        .field .icon {
+            position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+            font-size: 14px; color: #bbb; pointer-events: none;
+        }
+        .field input { padding-left: 38px; }
+        .field .eye {
+            position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+            cursor: pointer; font-size: 15px; color: #bbb; user-select: none;
+        }
+        .row {
+            display: flex; align-items: center; justify-content: space-between;
+            font-size: 13px; color: #666; margin: 4px 0 10px;
+        }
+        .row label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+        .row .hint { color: #999; }
+        .rule { font-size: 12px; color: #999; line-height: 1.6; margin-bottom: 12px; }
+        /* 错误提示条：红色圆角方块，和示例图一致 */
+        .err-box {
+            display: none; align-items: center; gap: 8px;
+            background: #fff2f0; border: 1px solid #ffccc7; color: #cf1322;
+            border-radius: 8px; padding: 10px 12px; font-size: 13px; margin-bottom: 14px;
+        }
+        .err-box.show { display: flex; }
+        .err-box .dot {
+            width: 18px; height: 18px; border-radius: 50%;
+            background: #ff4d4f; color: #fff; font-size: 12px; font-weight: 700;
+            display: flex; align-items: center; justify-content: center; flex: 0 0 18px;
+        }
+        button.primary {
+            width: 100%; height: 46px; border: none; border-radius: 10px;
+            background: #1f1f1f; color: #fff; font-size: 16px; letter-spacing: 2px; cursor: pointer;
+        }
+        button.primary:hover { background: #000; }
+        .msg { margin-top: 12px; padding: 10px 12px; border-radius: 8px; font-size: 13px; display: none; }
+        .msg.ok { display: block; background: #f6ffed; color: #52c41a; border: 1px solid #b7eb8a; }
+        .links { margin-top: 14px; font-size: 13px; color: #999; text-align: center; }
+        .links a { color: #ff6633; text-decoration: none; }
+        .page-foot {
+            display: flex; justify-content: space-between;
+            border-top: 1px solid #f0f0f0; margin-top: 18px; padding-top: 14px;
+            font-size: 12px; color: #bbb;
+        }
+    </style>
+</head>
+<body>
+<div class="card">
+    <div class="brand">
+        <div class="logo"><span class="mark">瑞</span>瑞吉外卖</div>
+        <div>
+            <h1>让每一份好味道<br>准点抵达餐桌</h1>
+            <div style="font-size:13px;color:#e8c9c2;margin-top:14px">商家管理后台 · 员工登录入口</div>
+            <ul>
+                <li>密码统一强度策略：8 位以上 + 特殊字符</li>
+                <li>密码 MD5 加密后比对，区分大小写</li>
+                <li>登录状态保存在服务端 Session 中</li>
+            </ul>
+        </div>
+        <div class="footer">Reggie Takeaway · Chapter 10</div>
+    </div>
+
+    <div class="form-area">
+        <h2>员工登录</h2>
+        <div class="sub">欢迎回来，请使用员工账号登录后台</div>
+
+        <div class="field">
+            <span class="icon">&#128100;</span>
+            <input id="username" type="text" placeholder="请输入账号" autocomplete="username">
+        </div>
+        <div class="field">
+            <span class="icon">&#128274;</span>
+            <input id="password" type="password" placeholder="请输入密码" autocomplete="current-password">
+            <span class="eye" id="eye" onclick="togglePwd()">&#128065;</span>
+        </div>
+
+        <div class="row">
+            <label><input type="checkbox" id="remember" checked> 记住用户名</label>
+            <span class="hint">初始账号：admin / Admin@123456</span>
+        </div>
+        <div class="rule">密码区分大小写，至少 8 位且必须包含特殊字符（如 @ # $ % ）</div>
+
+        <div class="err-box" id="errBox">
+            <span class="dot">!</span><span id="errText"></span>
+        </div>
+
+        <button class="primary" id="loginBtn">登 录</button>
+        <div id="msg" class="msg"></div>
+        <div class="links">还没有账号？<a href="/backend/page/register/register.html">立即注册</a></div>
+
+        <div class="page-foot">
+            <span>瑞吉外卖商家管理平台</span>
+            <span>v1.0 · 第10章</span>
+        </div>
+    </div>
+</div>
+
+<script>
+    var MIN_LEN = 8;
+    var errBox = document.getElementById('errBox');
+    var errText = document.getElementById('errText');
+    var msgBox = document.getElementById('msg');
+    var pwdInput = document.getElementById('password');
+    var userInput = document.getElementById('username');
+
+    /* 错误提示条 */
+    function showErr(text) {
+        errText.textContent = text;
+        errBox.className = 'err-box show';
+    }
+    function hideErr() {
+        errBox.className = 'err-box';
+    }
+    function showMsg(text, ok) {
+        msgBox.textContent = text;
+        msgBox.className = 'msg ' + (ok ? 'ok' : 'err');
+    }
+
+    /* 密码强度校验：与后端 PasswordPolicy 同一套规则和文案 */
+    function policyError(pwd) {
+        if (!pwd) return '请输入密码';
+        if (pwd.length < MIN_LEN) return '密码长度至少 8 位';
+        if (/\s/.test(pwd)) return '密码不能包含空格';
+        /* 特殊字符 = 非字母、非数字、非空白 */
+        if (!/[^\p{L}\p{Nd}\s]/u.test(pwd)) return '密码必须包含特殊字符（如 @ # $ % ! ? 等）';
+        return null;
+    }
+
+    /* 输入时实时提示，效果同示例图 */
+    pwdInput.addEventListener('input', function () {
+        var err = policyError(pwdInput.value);
+        if (pwdInput.value && err) {
+            showErr(err);
+        } else {
+            hideErr();
+        }
+    });
+
+    function togglePwd() {
+        var eye = document.getElementById('eye');
+        pwdInput.type = pwdInput.type === 'password' ? 'text' : 'password';
+        eye.style.opacity = pwdInput.type === 'password' ? 1 : .5;
+    }
+
+    /* 记住用户名：存在 localStorage 里，下次自动回填 */
+    var savedName = localStorage.getItem('reggie_username');
+    if (savedName) {
+        userInput.value = savedName;
+    }
+
+    function doLogin() {
+        var username = userInput.value.trim();
+        var password = pwdInput.value;   /* 密码不做 trim，避免吃掉用户有意输入的内容 */
+
+        hideErr();
+        showMsg('', false);
+        msgBox.className = 'msg';
+
+        if (!username) { showErr('请输入账号'); return; }
+        var err = policyError(password);
+        if (err) { showErr(err); return; }
+
+        var remember = document.getElementById('remember').checked;
+        if (remember) {
+            localStorage.setItem('reggie_username', username);
+        } else {
+            localStorage.removeItem('reggie_username');
+        }
+
+        fetch('/employee/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json;charset=UTF-8' },
+            body: JSON.stringify({ username: username, password: password })
+        })
+            .then(function (r) { return r.json(); })
+            .then(function (res) {
+                if (res.code === 1) {
+                    showMsg('登录成功，正在进入后台…', true);
+                    setTimeout(function () { location.href = '/backend/index.html'; }, 800);
+                } else {
+                    showErr(res.msg || '登录失败');
+                }
+            })
+            .catch(function (e) { showErr('请求异常：' + e.message); });
+    }
+
+    document.getElementById('loginBtn').onclick = doLogin;
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { doLogin(); }
+    });
+</script>
+</body>
+</html>

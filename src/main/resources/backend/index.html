@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>瑞吉外卖 - 管理后台</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "Microsoft YaHei", Arial, sans-serif;
+            background: #f5f6f8;
+            min-height: 100vh;
+            display: flex;
+        }
+        /* 侧边栏 */
+        .sidebar {
+            width: 220px;
+            background: #1f1d21;
+            color: #fff;
+            padding: 22px 0;
+            flex-shrink: 0;
+        }
+        .sidebar .logo {
+            display: flex; align-items: center; gap: 10px;
+            padding: 0 22px 22px; font-size: 18px; font-weight: 700;
+        }
+        .sidebar .logo .mark {
+            width: 30px; height: 30px; border-radius: 8px; background: #ff6633;
+            display: flex; align-items: center; justify-content: center; font-size: 15px;
+        }
+        .menu-item {
+            padding: 13px 22px; font-size: 14px; color: #cfccd4; cursor: pointer;
+        }
+        .menu-item.active, .menu-item:hover { background: #2d2a31; color: #fff; }
+        /* 主区域 */
+        .main { flex: 1; padding: 24px 28px; }
+        .topbar {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 24px;
+        }
+        .topbar .title { font-size: 15px; color: #666; }
+        .topbar .user { display: flex; align-items: center; gap: 14px; font-size: 14px; color: #333; }
+        .topbar .logout {
+            border: 1px solid #e2e2e2; background: #fff; border-radius: 8px;
+            padding: 7px 14px; cursor: pointer; font-size: 13px; color: #333;
+        }
+        .topbar .logout:hover { border-color: #ff6633; color: #ff6633; }
+        .welcome h1 { font-size: 26px; color: #222; }
+        .welcome .meta { margin-top: 8px; font-size: 13px; color: #999; }
+        .cards {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 24px;
+        }
+        .card {
+            background: #fff; border-radius: 12px; padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,.06);
+        }
+        .card h3 { font-size: 16px; color: #222; margin-bottom: 10px; }
+        .card p { font-size: 13px; color: #888; line-height: 1.7; }
+        .card .enter { margin-top: 12px; font-size: 13px; color: #ff6633; text-decoration: none; }
+        .notice {
+            margin-top: 22px; background: #fff7f2; border: 1px solid #ffd9c7;
+            border-radius: 10px; padding: 14px 16px; font-size: 13px; color: #b5623a;
+        }
+    </style>
+</head>
+<body>
+<div class="sidebar">
+    <div class="logo"><span class="mark">瑞</span>瑞吉外卖</div>
+    <div class="menu-item active">登录管理</div>
+    <div class="menu-item">分类管理</div>
+    <div class="menu-item">菜品管理</div>
+    <div class="menu-item">套餐管理</div>
+    <div class="menu-item">订单管理</div>
+</div>
+
+<div class="main">
+    <div class="topbar">
+        <div class="title">瑞吉外卖后台 · v1.0 演示版</div>
+        <div class="user">
+            <span id="userName">未登录</span>
+            <button class="logout" id="logoutBtn">退出登录</button>
+        </div>
+    </div>
+
+    <div class="welcome">
+        <h1 id="welcomeTitle">欢迎回来</h1>
+        <div class="meta" id="meta">当前登录状态：未从服务端获取到信息</div>
+    </div>
+
+    <div class="cards">
+        <div class="card">
+            <h3>项目环境搭建</h3>
+            <p>Spring Boot + MyBatis-Plus + MySQL；静态资源映射、统一返回结果等基础配置已完成。</p>
+        </div>
+        <div class="card">
+            <h3>员工登录</h3>
+            <p>密码 MD5 比对、状态校验；登录成功后员工 id 写入 Session，登录状态保存在服务端 Session 中。</p>
+        </div>
+        <div class="card">
+            <h3>登录校验与退出</h3>
+            <p>LoginCheckFilter 拦截未登录请求，返回 NOTLOGIN；退出登录清除 Session。</p>
+        </div>
+        <div class="card">
+            <h3>分类管理</h3>
+            <p>菜品 / 套餐分类的增删改与查询，后续章节实现。</p>
+            <a class="enter" href="javascript:;">进入 →</a>
+        </div>
+        <div class="card">
+            <h3>菜品管理</h3>
+            <p>图片上传、口味维护、起售停售、批量操作，后续章节实现。</p>
+            <a class="enter" href="javascript:;">进入 →</a>
+        </div>
+        <div class="card">
+            <h3>订单明细</h3>
+            <p>订单号、下单时间、配送、派送、完成、取消、退款，后续章节实现。</p>
+            <a class="enter" href="javascript:;">进入 →</a>
+        </div>
+    </div>
+
+    <div class="notice">
+        用户端：手机扫码或访问 <b>/front/index.html</b>，可用手机 13800138000 接收验证码登录（短信验证码模块后续实现），体验点餐、购物车、下单与接单流程。
+    </div>
+</div>
+
+<script>
+    // 进入后台先查询当前登录人；未登录（NOTLOGIN）则跳回登录页
+    fetch('/employee/info')
+        .then(function (r) { return r.json(); })
+        .then(function (res) {
+            if (res.code === 1 && res.data) {
+                var name = res.data.name || res.data.username;
+                document.getElementById('userName').textContent = name;
+                document.getElementById('welcomeTitle').textContent = '欢迎回来，' + name;
+                document.getElementById('meta').textContent =
+                    '当前登录账号：' + res.data.username + ' · 登录状态保存在服务端 Session 中';
+            } else {
+                location.href = '/backend/page/login/login.html';
+            }
+        })
+        .catch(function () {
+            location.href = '/backend/page/login/login.html';
+        });
+
+    document.getElementById('logoutBtn').onclick = function () {
+        fetch('/employee/logout', { method: 'POST' })
+            .then(function (r) { return r.json(); })
+            .then(function () {
+                location.href = '/backend/page/login/login.html';
+            });
+    };
+</script>
+</body>
+</html>
