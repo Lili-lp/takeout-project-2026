@@ -273,7 +273,8 @@
         fetch('/employee/code?phone=' + encodeURIComponent(phone), { method: 'POST' })
             .then(function (r) { return r.json(); })
             .then(function (res) {
-                if (res.code === 1) {
+                /* 【本次改造】成功码由 1 统一改成 200，和 ResultCode.SUCCESS 对齐 */
+                if (res.code === 200) {
                     codeTip.textContent = '验证码：' + res.data + '（演示环境直接显示）';
                     codeTip.className = 'code-tip show';
                     startCountdown(60);
@@ -354,7 +355,8 @@
         })
             .then(function (r) { return r.json(); })
             .then(function (res) {
-                if (res.code === 1) {
+                /* 【本次改造】成功码由 1 统一改成 200，和 ResultCode.SUCCESS 对齐 */
+                if (res.code === 200) {
                     showMsg('注册成功，即将跳转到登录页…', true);
                     setTimeout(function () {
                         location.href = '/backend/page/login/login.html';
