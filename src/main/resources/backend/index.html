@@ -127,7 +127,8 @@
     fetch('/employee/info')
         .then(function (r) { return r.json(); })
         .then(function (res) {
-            if (res.code === 1 && res.data) {
+            /* 【本次改造】成功码由 1 统一改成 200；未登录时接口返回非 200，会走 else 跳回登录页 */
+            if (res.code === 200 && res.data) {
                 var name = res.data.name || res.data.username;
                 document.getElementById('userName').textContent = name;
                 document.getElementById('welcomeTitle').textContent = '欢迎回来，' + name;
