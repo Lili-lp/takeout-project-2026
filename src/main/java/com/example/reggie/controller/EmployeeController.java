@@ -2,6 +2,8 @@ package com.example.reggie.controller;
 
 import com.example.reggie.common.BusinessException;
 import com.example.reggie.common.R;
+import com.example.reggie.common.Result;
+import com.example.reggie.common.ResultCode;
 import com.example.reggie.dto.EmployeeRegisterDTO;
 import com.example.reggie.entity.Employee;
 import com.example.reggie.service.EmployeeService;
@@ -47,17 +49,29 @@ public class EmployeeController {
     /**
      * 员工登录。
      * 业务校验交给 Service 层；成功后把员工 id 存入 Session，供登录拦截过滤器判断登录态。
+     *
+     * 【本次改造】登录接口改成返回统一响应体 Result，三条验收对应关系：
+     *   账号密码正确        -> code 200，data 里返回员工 id
+     *   密码错误            -> code 4001（Service 抛 LOGIN_FAILED，全局处理器转成 Result）
+     *   用户名为空 / 空白串 -> code 400 （这里直接拦下，抛 PARAM_ERROR）
      */
     @PostMapping("/login")
-    public R<Long> login(HttpServletRequest request, @RequestBody Employee employee) {
+    public Result<Long> login(HttpServletRequest request, @RequestBody Employee employee) {
         log.info("员工登录：username = {}", employee.getUsername());
+
+        // 【本次改造】先判断用户名是否为空：空用户名属于参数错误，返回 400，
+        // 不能让它继续走到"账号不存在"，否则会被当成 4001 登录失败，和验收要求对不上
+        if (trim(employee.getUsername()).isEmpty()) {
+            throw new BusinessException(ResultCode.PARAM_ERROR, "请输入账号");
+        }
 
         Employee emp = employeeService.login(employee);
 
         // 登录成功，把员工 id 写入 Session，键名与过滤器保持一致：employee
         request.getSession().setAttribute("employee", emp.getId());
 
-        return R.success(emp.getId());
+        // 【本次改造】返回码由 R 的 1 改成 Result 的 200
+        return Result.success(emp.getId());
     }
 
     /**
