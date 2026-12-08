@@ -237,7 +237,8 @@
         })
             .then(function (r) { return r.json(); })
             .then(function (res) {
-                if (res.code === 1) {
+                /* 【本次改造】登录接口已改成统一响应 Result，成功码由 1 变成 200 */
+                if (res.code === 200) {
                     showMsg('登录成功，正在进入后台…', true);
                     setTimeout(function () { location.href = '/backend/index.html'; }, 800);
                 } else {
