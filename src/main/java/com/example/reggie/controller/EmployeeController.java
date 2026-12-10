@@ -12,6 +12,7 @@ import com.example.reggie.utils.PasswordPolicy;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -128,6 +129,21 @@ public class EmployeeController {
         if (emp != null) {
             emp.setPassword(null);
         }
+        return R.success(emp);
+    }
+
+    /**
+     * 按编号查询员工账号。
+     * 路径参数 id 为 employee 表主键；该接口需登录（由 LoginCheckFilter 校验 Session）。
+     * 查到后把密码置空，不返回哈希；查不到抛 BusinessException，由全局异常处理器返回 400。
+     */
+    @GetMapping("/{id}")
+    public R<Employee> getById(@PathVariable Long id) {
+        Employee emp = employeeService.getEmployeeById(id);
+        if (emp == null) {
+            throw new BusinessException("账号不存在");
+        }
+        emp.setPassword(null);
         return R.success(emp);
     }
 
