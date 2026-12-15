@@ -3,6 +3,8 @@ package com.example.reggie.service;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.example.reggie.entity.Employee;
 
+import java.util.List;
+
 public interface EmployeeService extends IService<Employee> {
 
     /**
@@ -25,4 +27,19 @@ public interface EmployeeService extends IService<Employee> {
      * 根据员工 id 查询员工信息（登录后回显姓名用）。
      */
     Employee getCurrentEmployee(Long id);
+
+    /**
+     * 根据员工 id 查询员工账号：查不到时返回 null，密码由 Controller 置空后再返回。
+     */
+    Employee getEmployeeById(Long id);
+
+    /**
+     * 条件列表查询员工账号。
+     *
+     * name、status 都可以不传：
+     *   name   有值 -> 按姓名模糊匹配（「王」能查到「王五」）
+     *   status 有值 -> 按状态精确匹配（1 启用 / 0 禁用）
+     * 两个都不传等价于查全部；返回值里的 password 已置空。
+     */
+    List<Employee> listEmployees(String name, Integer status);
 }
