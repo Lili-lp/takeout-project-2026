@@ -11,6 +11,8 @@ import com.example.reggie.utils.MD5Util;
 import com.example.reggie.utils.PasswordPolicy;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 public class EmployeeServiceImpl extends ServiceImpl<EmployeeMapper, Employee> implements EmployeeService {
 
@@ -91,5 +93,32 @@ public class EmployeeServiceImpl extends ServiceImpl<EmployeeMapper, Employee> i
             return null;
         }
         return this.getById(id);
+    }
+
+    @Override
+    public Employee getEmployeeById(Long id) {
+        if (id == null) {
+            return null;
+        }
+        return this.getById(id);
+    }
+
+    /**
+     * 条件列表查询：
+     *   name   非空时做模糊匹配，wrapper 里的 like 会自动拼成 %name%；
+     *   status 非空时做等值匹配，注意 status = 0（禁用）也是有效条件，所以只能判 null，不能判真假；
+     *   两个都不传 -> 不带任何 where 条件，返回全表（按 id 升序）。
+     * 返回前统一把 password 抹掉，避免列表接口把整表哈希吐给前端。
+     */
+    @Override
+    public List<Employee> listEmployees(String name, Integer status) {
+        LambdaQueryWrapper<Employee> wrapper = new LambdaQueryWrapper<>();
+        String keyword = name == null ? null : name.trim();
+        wrapper.like(keyword != null && !keyword.isEmpty(), Employee::getName, keyword);
+        wrapper.eq(status != null, Employee::getStatus, status);
+        wrapper.orderByAsc(Employee::getId);
+        List<Employee> list = this.list(wrapper);
+        list.forEach(e -> e.setPassword(null));
+        return list;
     }
 }
