@@ -6,6 +6,8 @@ import com.example.reggie.service.EmployeeService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -13,13 +15,13 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 /**
- * 管理端员工的列表查询接口。
+ * 管理端员工的列表查询与批量停用接口。
  *
  * 单独放一个 Controller，是因为本地教学项目的接口路径是 /admin/employees，
  * 而本项目的 EmployeeController 挂在 /employee 下（/employee/login、/employee/{id} ……），
  * 在同一个类里没法再拼出 /admin/employees 这个前缀，所以按验收要求的路径单独开一个入口。
  *
- * 登录校验由 LoginCheckFilter 统一做：/admin/employees 不在白名单里，
+ * 登录校验由 LoginCheckFilter 统一做：/admin/** 不在白名单里，
  * Session 中没有 employee 时会直接返回 {"code":0,"msg":"NOTLOGIN"}。
  */
 @Slf4j
@@ -50,5 +52,20 @@ public class AdminEmployeeController {
                                   @RequestParam(required = false) Integer status) {
         log.info("条件查询员工列表：name = {}，status = {}", name, status);
         return R.success(employeeService.listEmployees(name, status));
+    }
+
+    /**
+     * 批量停用员工账号。
+     *
+     * 请求体就是一个 id 数组，例如：[2, 4]，后端把这些账号的 status 统一置为 0（禁用）。
+     * 需要登录（由 LoginCheckFilter 校验 Session）；id 为空或不合法时由 Service 抛业务异常。
+     *
+     * 路径示例：PUT /admin/employees/disable
+     */
+    @PutMapping("/employees/disable")
+    public R<Void> disable(@RequestBody List<Long> ids) {
+        log.info("批量停用员工账号：ids = {}", ids);
+        employeeService.batchDisable(ids);
+        return R.success(null).add("msg", "批量停用成功");
     }
 }
