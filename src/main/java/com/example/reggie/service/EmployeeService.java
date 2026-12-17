@@ -42,4 +42,11 @@ public interface EmployeeService extends IService<Employee> {
      * 两个都不传等价于查全部；返回值里的 password 已置空。
      */
     List<Employee> listEmployees(String name, Integer status);
+
+    /**
+     * 批量停用员工账号：把传入 id 集合里的账号 status 统一置为 0（禁用）。
+     *
+     * @param ids 待停用的员工 id 数组；为空或不合法时抛出 BusinessException
+     */
+    void batchDisable(List<Long> ids);
 }
